@@ -104,6 +104,9 @@ h2, h3 { margin: 0; font-weight: 600; line-height: 1.25; }
   opacity: 0;
   pointer-events: none;
 }
+#edd-picker.is-active { pointer-events: auto; }
+
+.offscreen { position: fixed; top: 0; left: -9999px; opacity: 0; }
 
 .btn {
   font: inherit;
@@ -166,16 +169,45 @@ kbd {
   letter-spacing: .04em;
   color: var(--ink-3);
 }
-.result-value {
-  margin-top: 4px;
-  font-size: 20px;
-  font-weight: 600;
+/* Gestational-age rows: label column + date column, aligned */
+.window-rows { margin: 8px 0 0; }
+.window-row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+.window-row + .window-row { border-top: 1px dashed var(--line-2); }
+.window-row dt { display: flex; flex-direction: column; line-height: 1.2; }
+.window-row dd {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
-.result-value.small { font-size: 16px; }
-.result-value .dow { font-weight: 400; color: var(--ink-2); }
-.result-value .to { display: block; font-size: 12px; font-weight: 400; color: var(--ink-3); margin: 2px 0; }
-.result-meta { font-size: 13px; color: var(--ink-3); }
+.ga {
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  padding: 2px 8px;
+  border-radius: 3px;
+  color: #fff;
+  background: var(--window);
+}
+.r-twenty .ga { background: var(--twenty); }
+.ga.muted { background: var(--milestone, #4a5563); }
+.ga-word { margin-top: 3px; font-size: 12px; color: var(--ink-3); }
+.window-row .dow { color: var(--ink-2); }
+.window-row .dmy { font-weight: 700; color: var(--ink); }
+.r-edd .window-row dd { font-size: 16px; }
+.r-edd .dmy { font-weight: 600; }
+
+.result-meta { margin-top: 4px; font-size: 13px; color: var(--ink-3); }
 .result-meta.is-past { color: var(--warn); }
 .placeholder { color: var(--ink-4); font-weight: 400; }
 
@@ -235,12 +267,20 @@ kbd {
 }
 .day {
   position: relative;
-  height: 32px;
+  height: 40px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.cell-tag {
+  margin-top: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .02em;
 }
 
 /* 13-week window: continuous block */
