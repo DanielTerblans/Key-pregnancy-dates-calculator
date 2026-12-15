@@ -80,7 +80,8 @@
     clear: document.getElementById('clear-btn'),
     copy: document.getElementById('copy-btn'),
     msg: document.getElementById('edd-msg'),
-    outWindow: document.getElementById('out-window'),
+    outW13start: document.getElementById('out-w13start'),
+    outW13end: document.getElementById('out-w13end'),
     outWindowMeta: document.getElementById('out-window-meta'),
     outTwenty: document.getElementById('out-twenty'),
     outTwentyMeta: document.getElementById('out-twenty-meta'),
@@ -89,9 +90,26 @@
   };
 
   var current = null;
+  var renderedDay = null;
 
-  function dateHtml(date) {
-    return '<span class="dow">' + dow(date) + '</span> ' + fmt(date);
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  /* Writes "Wednesday 23/12/2026" using text nodes only (no innerHTML). */
+  function showDate(target, date) {
+    target.textContent = '';
+    target.appendChild(el('span', 'dow', dow(date)));
+    target.appendChild(document.createTextNode(' '));
+    target.appendChild(el('span', 'dmy', fmt(date)));
+  }
+
+  function showPlaceholder(target) {
+    target.textContent = '';
+    target.appendChild(el('span', 'placeholder', '–'));
   }
 
   function relative(date, t) {
@@ -110,26 +128,25 @@
 
   function renderEmpty() {
     current = null;
-    var dash = '<span class="placeholder">–</span>';
-    els.outWindow.innerHTML = dash;
-    els.outTwenty.innerHTML = dash;
-    els.outEdd.innerHTML = dash;
+    [els.outW13start, els.outW13end, els.outTwenty, els.outEdd].forEach(showPlaceholder);
     els.outWindowMeta.textContent = '';
     els.outTwentyMeta.textContent = '';
     els.outWindowMeta.className = 'result-meta';
     els.outTwentyMeta.className = 'result-meta';
     els.copy.disabled = true;
-    els.calendar.innerHTML = '<p class="cal-empty">Enter an EDD to show the calendar.</p>';
+    els.calendar.textContent = '';
+    els.calendar.appendChild(el('p', 'cal-empty', 'Enter an EDD to show the calendar.'));
   }
 
   function render(r) {
     current = r;
     var t = today();
+    renderedDay = t;
 
-    els.outWindow.innerHTML =
-      dateHtml(r.w13start) + '<span class="to">to</span>' + dateHtml(r.w13end);
-    els.outTwenty.innerHTML = dateHtml(r.w20);
-    els.outEdd.innerHTML = dateHtml(r.edd);
+    showDate(els.outW13start, r.w13start);
+    showDate(els.outW13end, r.w13end);
+    showDate(els.outTwenty, r.w20);
+    showDate(els.outEdd, r.edd);
 
     var winPast = diffDays(t, r.w13end) < 0;
     var winNow = !winPast && diffDays(t, r.w13start) <= 0;
@@ -203,10 +220,13 @@
 
         cell.className = cls.join(' ');
         cell.title = label;
-        cell.setAttribute('aria-label', label);
-        var num = document.createElement('span');
-        num.textContent = d;
-        cell.appendChild(num);
+        cell.appendChild(el('span', 'num', String(d)));
+
+        var tag = sameDay(date, r.w13start) ? '13w0d'
+          : sameDay(date, r.w13end) ? '13w6d'
+            : sameDay(date, r.w20) ? '20w0d' : null;
+        if (tag) cell.appendChild(el('span', 'cell-tag', tag));
+
         grid.appendChild(cell);
       }
 
@@ -256,7 +276,8 @@
 
   /* Insert slashes while typing digits: 30062027 -> 30/06/2027 */
   function autoFormat(e) {
-    var v = els.text.value;
+    var v = els.text.value.replace(/\/{2,}/g, '/');
+    if (v !== els.text.value) els.text.value = v;
     if (/^\d{8}$/.test(v)) {
       els.text.value = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4);
       return;
@@ -281,35 +302,39 @@
     if (!current) return;
     var r = current;
     var text =
-      'EDD: ' + dow(r.edd) + ' ' + fmt(r.edd) + '\n' +
-      '13w0d–13w6d: ' + dow(r.w13start) + ' ' + fmt(r.w13start) +
-      ' to ' + dow(r.w13end) + ' ' + fmt(r.w13end) + '\n' +
-      '20w0d: ' + dow(r.w20) + ' ' + fmt(r.w20);
+      'EDD (40w0d):  ' + dow(r.edd) + ' ' + fmt(r.edd) + '\n' +
+      '13w0d (first day of window):  ' + dow(r.w13start) + ' ' + fmt(r.w13start) + '\n' +
+      '13w6d (last day of window):  ' + dow(r.w13end) + ' ' + fmt(r.w13end) + '\n' +
+      '20w0d:  ' + dow(r.w20) + ' ' + fmt(r.w20);
 
-    var done = function () {
-      var old = els.copy.textContent;
-      els.copy.textContent = 'Copied';
-      setTimeout(function () { els.copy.textContent = old; }, 1500);
+    var flash = function (msg) {
+      els.copy.textContent = msg;
+      clearTimeout(flash.timer);
+      flash.timer = setTimeout(function () { els.copy.textContent = 'Copy'; }, 1800);
+    };
+    var fallback = function () {
+      flash(fallbackCopy(text) ? 'Copied' : 'Copy failed');
     };
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+      navigator.clipboard.writeText(text).then(function () { flash('Copied'); }, fallback);
     } else {
-      fallbackCopy(text);
-      done();
+      fallback();
     }
   }
 
+  /* Returns true only if the browser reports the copy succeeded. */
   function fallbackCopy(text) {
     var ta = document.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
+    ta.className = 'offscreen';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); } catch (err) { /* ignore */ }
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
     document.body.removeChild(ta);
+    return ok;
   }
 
   els.text.addEventListener('input', function (e) {
@@ -332,10 +357,23 @@
         return;
       }
     } catch (err) { /* fall through */ }
-    els.picker.style.pointerEvents = 'auto';
+    // Older browsers: briefly let the hidden date input take the click, then disable it again.
+    els.picker.classList.add('is-active');
     els.picker.focus();
     els.picker.click();
   });
+
+  els.picker.addEventListener('blur', function () {
+    els.picker.classList.remove('is-active');
+  });
+
+  // Keep "today" and the "in X days" notes correct if the page is left open past midnight.
+  function refreshIfDayChanged() {
+    if (current && renderedDay && !sameDay(renderedDay, today())) update();
+  }
+  document.addEventListener('visibilitychange', refreshIfDayChanged);
+  window.addEventListener('focus', refreshIfDayChanged);
+  setInterval(refreshIfDayChanged, 60000);
 
   els.clear.addEventListener('click', clearAll);
   els.copy.addEventListener('click', copyResults);
