@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <title>Ultrasound Booking Calculator</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -55,28 +57,42 @@
         <div class="result r-window">
           <div class="result-label">
             <span class="key key-window" aria-hidden="true"></span>
-            13 weeks 0 days – 13 weeks 6 days
+            13-week booking window
           </div>
-          <div class="result-value" id="out-window">
-            <span class="placeholder">–</span>
-          </div>
+          <dl class="window-rows">
+            <div class="window-row">
+              <dt><span class="ga">13w0d</span><span class="ga-word">First day</span></dt>
+              <dd id="out-w13start"><span class="placeholder">–</span></dd>
+            </div>
+            <div class="window-row">
+              <dt><span class="ga">13w6d</span><span class="ga-word">Last day</span></dt>
+              <dd id="out-w13end"><span class="placeholder">–</span></dd>
+            </div>
+          </dl>
           <div class="result-meta" id="out-window-meta"></div>
         </div>
 
         <div class="result r-twenty">
           <div class="result-label">
             <span class="key key-twenty" aria-hidden="true"></span>
-            20 weeks 0 days
+            20-week date
           </div>
-          <div class="result-value" id="out-twenty">
-            <span class="placeholder">–</span>
-          </div>
+          <dl class="window-rows">
+            <div class="window-row">
+              <dt><span class="ga">20w0d</span></dt>
+              <dd id="out-twenty"><span class="placeholder">–</span></dd>
+            </div>
+          </dl>
           <div class="result-meta" id="out-twenty-meta"></div>
         </div>
 
         <div class="result r-edd">
-          <div class="result-label">EDD (40 weeks 0 days)</div>
-          <div class="result-value small" id="out-edd"><span class="placeholder">–</span></div>
+          <dl class="window-rows">
+            <div class="window-row">
+              <dt><span class="ga muted">EDD</span><span class="ga-word">40w0d</span></dt>
+              <dd id="out-edd"><span class="placeholder">–</span></dd>
+            </div>
+          </dl>
         </div>
       </section>
 
@@ -89,7 +105,7 @@
       <div class="panel-head">
         <h2 id="cal-title">Calendar</h2>
         <ul class="legend">
-          <li><span class="swatch sw-window"></span>13w0d – 13w6d</li>
+          <li><span class="swatch sw-window"></span>13w0d to 13w6d</li>
           <li><span class="swatch sw-twenty"></span>20w0d</li>
           <li><span class="swatch sw-today"></span>Today</li>
         </ul>
