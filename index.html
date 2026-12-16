@@ -13,7 +13,7 @@
     <div class="wrap header-inner">
       <div>
         <span class="brand-name">Ultrasound Booking Calculator</span>
-        <span class="brand-sub">13-week window and 20-week date from EDD</span>
+        <span class="brand-sub">Scan booking dates from EDD</span>
       </div>
     </div>
   </header>
@@ -54,50 +54,12 @@
           <button type="button" id="copy-btn" class="btn btn-link" disabled>Copy</button>
         </div>
 
-        <div class="result r-window">
-          <div class="result-label">
-            <span class="key key-window" aria-hidden="true"></span>
-            13-week booking window
-          </div>
-          <dl class="window-rows">
-            <div class="window-row">
-              <dt><span class="ga">13w0d</span><span class="ga-word">First day</span></dt>
-              <dd id="out-w13start"><span class="placeholder">–</span></dd>
-            </div>
-            <div class="window-row">
-              <dt><span class="ga">13w6d</span><span class="ga-word">Last day</span></dt>
-              <dd id="out-w13end"><span class="placeholder">–</span></dd>
-            </div>
-          </dl>
-          <div class="result-meta" id="out-window-meta"></div>
-        </div>
-
-        <div class="result r-twenty">
-          <div class="result-label">
-            <span class="key key-twenty" aria-hidden="true"></span>
-            20-week date
-          </div>
-          <dl class="window-rows">
-            <div class="window-row">
-              <dt><span class="ga">20w0d</span></dt>
-              <dd id="out-twenty"><span class="placeholder">–</span></dd>
-            </div>
-          </dl>
-          <div class="result-meta" id="out-twenty-meta"></div>
-        </div>
-
-        <div class="result r-edd">
-          <dl class="window-rows">
-            <div class="window-row">
-              <dt><span class="ga muted">EDD</span><span class="ga-word">40w0d</span></dt>
-              <dd id="out-edd"><span class="placeholder">–</span></dd>
-            </div>
-          </dl>
-        </div>
+        <div id="result-list"></div>
       </section>
 
       <p class="method">
-        13w0d = EDD − 189 days &nbsp;·&nbsp; 13w6d = EDD − 183 days &nbsp;·&nbsp; 20w0d = EDD − 140 days
+        Counted back from EDD (40w0d): 7w0d = EDD − 231 · 7w6d = − 225 · 13w0d = − 189 · 13w6d = − 183 ·
+        17w0d = − 161 · 20w0d = − 140 · 22w6d = − 120 · 23w0d = − 119 days
       </p>
     </div>
 
@@ -105,8 +67,11 @@
       <div class="panel-head">
         <h2 id="cal-title">Calendar</h2>
         <ul class="legend">
-          <li><span class="swatch sw-window"></span>13w0d to 13w6d</li>
-          <li><span class="swatch sw-twenty"></span>20w0d</li>
+          <li><span class="swatch b-dating"></span>Dating scan</li>
+          <li><span class="swatch b-nt"></span>13w0d to 13w6d</li>
+          <li><span class="swatch b-morph"></span>Morphology window</li>
+          <li><span class="swatch b-morph-ideal"></span>Morphology ideal</li>
+          <li><span class="swatch b-growth"></span>Growth scan (23w0d+)</li>
           <li><span class="swatch sw-today"></span>Today</li>
         </ul>
       </div>
