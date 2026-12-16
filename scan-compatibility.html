@@ -24,6 +24,13 @@
   </header>
 
   <main class="wrap compat">
+    <div class="test-banner" role="note">
+      <strong>In testing.</strong>
+      This checker is still being tested. Double check every result against the booking table before booking.
+    </div>
+
+    <h2 class="section-title">Scan compatibility</h2>
+
     <section class="panel pick-panel" aria-label="Choose scans">
       <div class="pick-row">
         <div class="combo">
@@ -65,6 +72,11 @@
       <div id="verdict" class="verdict v-empty" aria-live="polite"></div>
     </section>
 
+    <section class="panel prep-panel" aria-labelledby="prep-title">
+      <div class="panel-head"><h2 id="prep-title">Prep</h2></div>
+      <div id="prep" class="prep-list" aria-live="polite"></div>
+    </section>
+
     <details class="panel ref">
       <summary>Booking table used for these results</summary>
       <div class="ref-body">
@@ -77,6 +89,23 @@
         <p class="ref-foot">Both directions are checked. If either scan's row lists the other under Can't do, the result is Can't do. Combinations not listed show Check with sonographer.</p>
       </div>
     </details>
+
+    <section class="multi" aria-labelledby="multi-title">
+      <h2 class="section-title" id="multi-title">Multiple scans – same day or different days?</h2>
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-sub">Answer each question to follow the multiple scans flowchart.</span>
+          <div class="multi-actions">
+            <button type="button" id="multi-back" class="btn btn-secondary btn-sm" disabled>Back</button>
+            <button type="button" id="multi-reset" class="btn btn-secondary btn-sm" disabled>Start again</button>
+          </div>
+        </div>
+        <div id="multi-body" class="multi-body" aria-live="polite"></div>
+        <p class="multi-medicare">
+          Additional scans that are not eligible for a Medicare rebate can be completed on the same day and charged to the patient. Please make the patient aware there will be no rebate.
+        </p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -84,5 +113,6 @@
   </footer>
 
   <script src="compat.js"></script>
+  <script src="multiscan.js"></script>
 </body>
 </html>

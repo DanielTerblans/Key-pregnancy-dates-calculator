@@ -15,6 +15,11 @@
   var NC = 'Non-contig';
   var CDS = 'Contig with different set up';
 
+  /* Prep instructions from the client's prep sheet. Scans without one show "No prep listed". */
+  var PREP_FASTING = { title: 'Fasting', text: 'No food/drink for 6 hrs before. Water OK.' };
+  var PREP_600 = { title: 'Full bladder', text: 'Drink 600ml water. Empty bladder 2 hrs prior, drink over next hour. Hold for 1 hr.' };
+  var PREP_800 = { title: 'Full bladder', text: 'Drink 800ml water. Empty bladder 2 hrs prior, drink over next hour. Hold for 1 hr.' };
+
   /* ---------- Scan list (dropdown options) ----------
    * rule:      which row/column name in the booking table this scan uses (defaults to id)
    * alt:       other names staff might type
@@ -26,9 +31,9 @@
     { id: 'abdo', name: 'Abdomen', alt: ['Abdo'],
       kw: ['Liver', 'Spleen', 'Gallbladder', "Elevated LFT's", 'Fibroscan', 'Gall stones',
         'Appendicitis', 'Pancreas', 'RUQ', 'LUQ'],
-      urgentKw: ['Appendicitis'] },
+      urgentKw: ['Appendicitis'], prep: PREP_FASTING },
     { id: 'kub', name: 'KUB (urinary tract)', alt: ['Urinary tract'],
-      kw: ['Kidney', 'Bladder', 'Renal', 'Prostate', 'Kidney stones'] },
+      kw: ['Kidney', 'Bladder', 'Renal', 'Prostate', 'Kidney stones'], prep: PREP_800 },
     { id: 'abdowall', name: 'Abdo wall / chest', alt: ['Abdominal wall', 'Chest wall', 'Chest/abdominal wall'],
       kw: ['Umbilical hernia', 'Caesarean scar', 'Pectoral muscle tear', 'Abdominal separation',
         'Lump', 'Axilla', 'Divarication recti', 'Diastasis recti'] },
@@ -38,7 +43,7 @@
       kw: ['Ovarian cyst', 'Ectopic pregnancy', 'Transvaginal', 'Menorrhagia (heavy period)',
         'Dysmenorrhoea (painful period)', 'Fibroids', 'Mirena placement',
         'RPOC (retained product of conception)', 'TV', 'TVUSS'],
-      urgentKw: ['Ectopic pregnancy'] },
+      urgentKw: ['Ectopic pregnancy'], prep: PREP_600 },
     { id: 'complex', name: 'Complex pelvis', alt: ['Complex pelvic scan'],
       kw: ['Endometriosis', 'Adenomyosis', 'Pelvic congestion syndrome', 'Pelvic inflammatory disease',
         'Endometrioma', 'DIE', 'Deep pelvic scan'] },
@@ -58,9 +63,9 @@
     { id: 'msk', name: 'MSK', alt: ['Musculoskeletal', 'Any MSK'] },
     { id: 'scrotal', name: 'Scrotal' },
     { id: 'breast', name: 'Breast' },
-    { id: 'renalart', name: 'Renal arteries' },
+    { id: 'renalart', name: 'Renal arteries', prep: PREP_FASTING },
     { id: 'aorta', name: 'Aorta' },
-    { id: 'obstetric', name: 'Obstetric' }
+    { id: 'obstetric', name: 'Obstetric', alt: ['OBS', 'Pregnancy'], prep: PREP_600 }
   ];
 
   /* Names as written in the client's booking table, by rule key. */
@@ -351,10 +356,36 @@
     return tableName(src.row) + ' row: ' + tableName(src.target) + ' is listed under ' + col + '.';
   }
 
+  var prepEl = document.getElementById('prep');
+
+  /* One prep card per selected scan (one card if both are the same scan). */
+  function renderPrep(a, b) {
+    prepEl.textContent = '';
+    var picks = [a, b].filter(Boolean);
+    if (picks.length === 2 && picks[0].scan.id === picks[1].scan.id) picks.pop();
+
+    if (!picks.length) {
+      prepEl.appendChild(el('p', 'v-hint', 'Prep for each scan will show here.'));
+      return;
+    }
+    picks.forEach(function (sel) {
+      var card = el('div', 'prep-card' + (sel.scan.prep ? '' : ' is-none'));
+      card.appendChild(el('span', 'prep-scan', sel.scan.name));
+      if (sel.scan.prep) {
+        card.appendChild(el('span', 'prep-title', sel.scan.prep.title));
+        card.appendChild(el('span', 'prep-text', sel.scan.prep.text));
+      } else {
+        card.appendChild(el('span', 'prep-text', 'No prep listed'));
+      }
+      prepEl.appendChild(card);
+    });
+  }
+
   function update() {
     var a = comboA.get();
     var b = comboB.get();
     resultEl.textContent = '';
+    renderPrep(a, b);
 
     if (!a || !b) {
       resultEl.className = 'verdict v-empty';
