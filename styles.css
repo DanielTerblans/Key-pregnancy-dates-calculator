@@ -13,6 +13,7 @@
   --header: #0a2d4a;
 
   --dating: #0e7468;
+  --bloods: #5b4a8b;
   --nt: #1663a6;
   --morph: #b45f06;
   --morph-tint: #f8e4c8;
@@ -50,7 +51,23 @@ h2, h3 { margin: 0; font-weight: 600; line-height: 1.25; }
   color: #fff;
   border-bottom: 3px solid var(--primary);
 }
-.header-inner { display: flex; align-items: center; height: 60px; }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
+
+.site-nav { display: flex; gap: 4px; }
+.site-nav a {
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  color: #c9d7e4;
+  text-decoration: none;
+}
+.site-nav a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.site-nav a[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, .14); }
+.site-nav a:focus-visible { outline: 2px solid #8fb8dc; outline-offset: 1px; }
+
+@media (max-width: 560px) {
+  .header-inner { height: auto; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+}
 .brand-name { display: block; font-size: 17px; font-weight: 600; }
 .brand-sub { display: block; font-size: 12px; color: #a9bfd3; }
 
@@ -212,6 +229,7 @@ kbd {
 .band-edd .dmy { font-weight: 600; }
 
 .band-dating .ga, .band-dating .key { background: var(--dating); }
+.band-bloods .ga, .band-bloods .key { background: var(--bloods); }
 .band-nt .ga, .band-nt .key { background: var(--nt); }
 .band-morph .key { background: var(--morph); }
 .band-morph .ga { background: var(--morph-tint); color: var(--morph-ink); }
@@ -241,6 +259,7 @@ kbd {
 .legend li { display: flex; align-items: center; gap: 6px; }
 .swatch { width: 14px; height: 14px; border-radius: 2px; display: inline-block; }
 .swatch.b-dating { background: var(--dating); }
+.swatch.b-bloods { background: var(--bloods); }
 .swatch.b-nt { background: var(--nt); }
 .swatch.b-morph { background: var(--morph-tint); border: 1px solid #e3c08f; }
 .swatch.b-morph-ideal { background: var(--morph); }
@@ -276,31 +295,50 @@ kbd {
 }
 .day {
   position: relative;
-  height: 40px;
+  height: 42px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  padding-top: 7px;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
-.cell-tag {
-  margin-top: 2px;
-  font-size: 9px;
+
+/* Window name, drawn once per window across the cells of its row-run */
+.day > .cell-label {
+  position: absolute;
+  left: 2px;
+  bottom: 4px;
+  z-index: 3;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  text-align: center;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: .02em;
+  letter-spacing: .01em;
+  line-height: 1.2;
+  pointer-events: none;
 }
+.cell-label.span-1 { width: calc(100% - 4px); font-size: 8px; }
+.cell-label.span-2 { width: calc(200% - 4px); }
+.cell-label.span-3 { width: calc(300% - 4px); }
+.cell-label.span-4 { width: calc(400% - 4px); }
+.cell-label.span-5 { width: calc(500% - 4px); }
+.cell-label.span-6 { width: calc(600% - 4px); }
+.cell-label.span-7 { width: calc(700% - 4px); }
 
 /* Scan bands: continuous blocks, rounded at their ends */
 .day.b-dating { background: var(--dating); color: #fff; font-weight: 600; }
+.day.b-bloods { background: var(--bloods); color: #fff; font-weight: 600; }
 .day.b-nt { background: var(--nt); color: #fff; font-weight: 600; }
 .day.b-morph { background: var(--morph-tint); color: var(--morph-ink); }
 .day.b-morph-ideal { background: var(--morph); color: #fff; font-weight: 600; }
 .day.b-growth { background: var(--growth-tint); color: var(--growth-ink); }
 .day.round-l { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
 .day.round-r { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
-.day.has-tag .num { font-weight: 700; }
 
 .day > span { position: relative; z-index: 1; }
 
@@ -312,7 +350,7 @@ kbd {
   border-radius: 4px;
   z-index: 2;
 }
-.day.b-dating.is-today::after, .day.b-nt.is-today::after, .day.b-morph-ideal.is-today::after { border-color: #fff; box-shadow: 0 0 0 2px var(--today); }
+.day.b-dating.is-today::after, .day.b-bloods.is-today::after, .day.b-nt.is-today::after, .day.b-morph-ideal.is-today::after { border-color: #fff; box-shadow: 0 0 0 2px var(--today); }
 
 /* Footer */
 .site-footer {

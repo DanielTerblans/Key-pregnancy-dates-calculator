@@ -1,0 +1,146 @@
+/* Scan Compatibility Checker – uses variables from styles.css */
+
+.compat {
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 24px;
+}
+
+/* Pickers */
+.pick-panel { padding: 18px; }
+.pick-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+.pick-row .swap,
+.pick-row .clear { height: 46px; }
+
+.combo { position: relative; min-width: 0; }
+.combo-box { position: relative; display: flex; }
+.combo-box input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 17px;
+  height: 46px;
+  padding: 0 40px 0 12px;
+  border: 1px solid #a9b4bf;
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: #fff;
+}
+.combo-box input:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: var(--primary); }
+.combo-toggle {
+  position: absolute;
+  right: 1px; top: 1px; bottom: 1px;
+  width: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.combo-list {
+  position: absolute;
+  z-index: 20;
+  left: 0; right: 0;
+  top: calc(100% + 4px);
+  max-height: 340px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 18px rgba(16, 32, 48, .12);
+}
+.combo-option {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.combo-option.is-active { background: #e9f1f9; }
+.opt-name { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.opt-sub { font-size: 12px; color: var(--ink-3); }
+.combo-empty { padding: 10px 12px; color: var(--ink-3); font-size: 14px; }
+
+.tag-urgent {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: #fff;
+  background: var(--today);
+}
+
+/* Result */
+.verdict { padding: 18px 20px; border-left: 6px solid var(--line); border-radius: var(--radius); }
+.v-hint { margin: 0; color: var(--ink-3); }
+
+.v-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.v-status { font-size: 26px; font-weight: 700; line-height: 1.2; }
+.v-pair { font-size: 15px; color: var(--ink-2); white-space: pre; }
+
+.verdict.v-can { border-left-color: #2e7d32; background: #f1f8f1; }
+.verdict.v-can .v-status { color: #1f6b24; }
+.verdict.v-cant { border-left-color: #b71c1c; background: #fcf1f1; }
+.verdict.v-cant .v-status { color: #9b1c1c; }
+.verdict.v-check { border-left-color: #b26a00; background: #fdf6ea; }
+.verdict.v-check .v-status { color: #8a5200; }
+.verdict.v-same .v-status { color: var(--ink-2); }
+
+.v-note {
+  display: inline-flex;
+  flex-direction: column;
+  margin-top: 12px;
+  padding: 8px 14px;
+  background: #fff;
+  border: 1px solid #c5dcc6;
+  border-radius: var(--radius);
+}
+.v-note-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+.v-note-value { font-size: 19px; font-weight: 700; color: var(--ink); }
+
+.v-source { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); }
+.v-urgent { margin: 10px 0 0; font-size: 14px; color: #8f1d1d; font-weight: 600; }
+
+/* Reference table */
+.ref summary {
+  padding: 12px 18px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ref[open] summary { border-bottom: 1px solid var(--line); }
+.ref-body { padding: 12px 18px 16px; overflow-x: auto; }
+.ref-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ref-table th, .ref-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line-2);
+}
+.ref-table thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+.ref-table tbody th { font-weight: 600; white-space: nowrap; }
+.ref-can { display: flex; justify-content: space-between; gap: 12px; }
+.ref-note { color: var(--ink-3); }
+.ref-cant { color: #9b1c1c; }
+.ref-foot { margin: 10px 0 0; font-size: 12px; color: var(--ink-3); }
+
+@media (max-width: 760px) {
+  .pick-row { grid-template-columns: 1fr; }
+  .pick-row .swap { justify-self: center; transform: rotate(90deg); }
+  .pick-row .clear { justify-self: start; padding: 0 20px; }
+}

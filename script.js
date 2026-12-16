@@ -24,6 +24,14 @@
       ]
     },
     {
+      id: 'bloods', title: 'First trimester bloodwork', band: 'bloods',
+      window: [ga(12, 0), ga(12, 6)],
+      rows: [
+        { ga: '12w0d', word: 'First day', off: ga(12, 0) },
+        { ga: '12w6d', word: 'Last day', off: ga(12, 6) }
+      ]
+    },
+    {
       id: 'nt', title: '13-week booking window', band: 'nt',
       window: [ga(13, 0), ga(13, 6)],
       rows: [
@@ -284,6 +292,10 @@
     var start = makeDate(first.getFullYear(), first.getMonth(), 1);
     var end = makeDate(growthFrom.getFullYear(), growthFrom.getMonth(), 1);
 
+    // Runs of same-band days within one calendar row, used to place window names.
+    var segments = [];
+    var seg = null;
+
     for (var m = start; m <= end; m = makeDate(m.getFullYear(), m.getMonth() + 1, 1)) {
       var month = el('section', 'month');
       month.appendChild(el('h3', null, MONTHS[m.getMonth()] + ' ' + m.getFullYear()));
@@ -311,10 +323,7 @@
         }
 
         var tag = tagFor(off);
-        if (tag) {
-          cls.push('has-tag');
-          title += ' – ' + tag.ga + ' (' + tag.title + ')';
-        }
+        if (tag) title += ' – ' + tag.ga + ' (' + tag.title + ')';
         if (sameDay(date, t)) {
           cls.push('is-today');
           title += ' – today';
@@ -323,13 +332,54 @@
         var cell = el('div', cls.join(' '));
         cell.title = title;
         cell.appendChild(el('span', 'num', String(d)));
-        if (tag) cell.appendChild(el('span', 'cell-tag', tag.ga));
         grid.appendChild(cell);
+
+        if (band) {
+          if (!seg || seg.band !== band || col === 1 || d === 1) {
+            seg = { band: band, cells: [] };
+            segments.push(seg);
+          }
+          seg.cells.push(cell);
+        } else {
+          seg = null;
+        }
       }
 
       month.appendChild(grid);
       cal.appendChild(month);
     }
+
+    labelSegments(segments);
+  }
+
+  /* Calendar label text per band: [full name, short name for narrow runs]. */
+  var BAND_LABELS = {
+    'dating': ['Dating scan', 'Dating'],
+    'bloods': ['1st tri bloods', 'Bloods'],
+    'nt': ['13-week scan', '13 wk'],
+    'morph': ['Morphology', 'Morph'],
+    'morph-ideal': ['Morph – ideal', 'Ideal'],
+    'growth': ['Growth scan', 'Growth']
+  };
+
+  /* Put each window's name once, across the first row-run that is at least
+   * 3 days long (or the longest run if none are). */
+  function labelSegments(segments) {
+    var chosen = {};
+    segments.forEach(function (s) {
+      var c = chosen[s.band];
+      if (!c) { chosen[s.band] = s; return; }
+      if (c.cells.length < 3 && s.cells.length > c.cells.length) chosen[s.band] = s;
+    });
+    Object.keys(chosen).forEach(function (band) {
+      var s = chosen[band];
+      var names = BAND_LABELS[band] || [band, band];
+      var span = s.cells.length;
+      var label = el('span', 'cell-label span-' + span, span >= 3 ? names[0] : names[1]);
+      label.setAttribute('aria-hidden', 'true');
+      s.cells[0].classList.add('has-label');
+      s.cells[0].appendChild(label);
+    });
   }
 
   function update() {
