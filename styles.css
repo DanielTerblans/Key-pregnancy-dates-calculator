@@ -14,7 +14,13 @@
 
   --dating: #0e7468;
   --bloods: #5b4a8b;
-  --nt: #1663a6;
+  --bloods-tint: rgba(91, 74, 139, .28);
+  --bloods-ink: #3d2f66;
+  --nipt: #0a8aa8;
+  --nipt-line: rgba(10, 138, 168, .75);
+  --nipt-fill: rgba(10, 138, 168, .10);
+  --nipt-edge: #ff6fb5;
+  --nt: #c2306f;
   --morph: #b45f06;
   --morph-tint: #f8e4c8;
   --morph-ink: #7a4004;
@@ -43,7 +49,7 @@ body {
 
 h2, h3 { margin: 0; font-weight: 600; line-height: 1.25; }
 
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px; }
 
 /* Header */
 .site-header {
@@ -99,10 +105,33 @@ h2, h3 { margin: 0; font-weight: 600; line-height: 1.25; }
 
 /* Input */
 .input-panel { padding: 18px; }
+.date-field + .date-field { margin-top: 12px; }
+.field-note { margin: 4px 0 0; min-height: 1.2em; font-size: 12px; color: var(--ink-3); }
+.date-text.is-derived { background: #f5f7f9; color: var(--ink-2); border-style: dashed; }
+.input-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.input-foot .help { margin: 0; }
+.input-foot .btn { height: 38px; }
+
+/* Current gestation box under the date fields */
+.ga-now {
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: #eef5fb;
+  border: 1px solid #c4daee;
+  border-left: 5px solid var(--primary);
+  border-radius: var(--radius);
+}
+.ga-now[hidden] { display: none; }
+.ga-now-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+.ga-now-value { font-size: 24px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.ga-now-sub { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ga-now.is-warn { background: #fdf6ea; border-color: #ecd3a6; border-left-color: var(--warn); }
 .field-label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
 
 .input-row { display: flex; gap: 8px; }
-#edd-text {
+.date-text {
   flex: 1;
   min-width: 0;
   font: inherit;
@@ -114,12 +143,12 @@ h2, h3 { margin: 0; font-weight: 600; line-height: 1.25; }
   border-radius: var(--radius);
   color: var(--ink);
 }
-#edd-text:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: var(--primary); }
-#edd-text.is-invalid { border-color: var(--error); }
-#edd-text.is-invalid:focus { outline-color: var(--error); }
+.date-text:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: var(--primary); }
+.date-text.is-invalid { border-color: var(--error); }
+.date-text.is-invalid:focus { outline-color: var(--error); }
 
 .picker { position: relative; display: flex; }
-#edd-picker {
+.picker input[type="date"] {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -127,7 +156,7 @@ h2, h3 { margin: 0; font-weight: 600; line-height: 1.25; }
   opacity: 0;
   pointer-events: none;
 }
-#edd-picker.is-active { pointer-events: auto; }
+.picker input[type="date"].is-active { pointer-events: auto; }
 
 .offscreen { position: fixed; top: 0; left: -9999px; opacity: 0; }
 
@@ -192,6 +221,30 @@ kbd {
   letter-spacing: .04em;
   color: var(--ink-3);
 }
+button.result-label {
+  margin: -3px -6px;
+  padding: 3px 6px;
+  font-family: inherit;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+button.result-label::after {
+  content: "Show on calendar";
+  margin-left: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--primary);
+  opacity: 0;
+}
+button.result-label:hover { background: #eef3f8; color: var(--ink-2); }
+button.result-label:hover::after, button.result-label:focus-visible::after { opacity: 1; }
+button.result-label[aria-pressed="true"] { background: #e3edf7; color: var(--ink); }
+button.result-label[aria-pressed="true"]::after { content: "Highlighted"; opacity: 1; }
+button.result-label:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 /* Gestational-age rows: label column + date column, aligned */
 .window-rows { margin: 8px 0 0; }
 .window-row {
@@ -230,6 +283,7 @@ kbd {
 
 .band-dating .ga, .band-dating .key { background: var(--dating); }
 .band-bloods .ga, .band-bloods .key { background: var(--bloods); }
+.band-nipt .ga, .band-nipt .key { background: var(--nipt); }
 .band-nt .ga, .band-nt .key { background: var(--nt); }
 .band-morph .key { background: var(--morph); }
 .band-morph .ga { background: var(--morph-tint); color: var(--morph-ink); }
@@ -257,9 +311,104 @@ kbd {
   color: var(--ink-2);
 }
 .legend li { display: flex; align-items: center; gap: 6px; }
+.legend-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -2px -5px;
+  padding: 2px 5px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.legend-btn:hover { background: #eef3f8; }
+.legend-btn[aria-pressed="true"] { background: #e3edf7; border-color: #b8cde2; color: var(--ink); font-weight: 600; }
+.legend-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+/* Calendar tools row, day details */
+.cal-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px 0;
+}
+.cal-hint { margin: 0; font-size: 12px; color: var(--ink-3); }
+/* Calendar months + day-details side panel (sticky, never covers the calendar) */
+.cal-body { display: flex; align-items: flex-start; gap: 0; }
+.cal-body .cal-grid { flex: 1; min-width: 0; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); }
+.cal-side {
+  flex: none;
+  width: 250px;
+  position: sticky;
+  top: 12px;
+  padding: 18px 18px 18px 0;
+}
+.cal-side[hidden] { display: none; }
+.day-detail {
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px rgba(16, 32, 48, .08);
+}
+.day-detail.is-empty { border-left-color: var(--line); box-shadow: none; background: #fafbfc; }
+.dd-hint-title { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.dd-hint { margin: 0; font-size: 13px; color: var(--ink-3); }
+@media (max-width: 1180px) {
+  .cal-body { flex-direction: column-reverse; align-items: stretch; }
+  .cal-side { width: auto; position: static; padding: 14px 18px 0; }
+}
+.dd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.dd-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.dd-title { flex-direction: column; gap: 0; }
+.dd-title strong { font-size: 15px; }
+.dd-ga { font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+.dd-rel { font-size: 13px; color: var(--ink-3); }
+.dd-close {
+  width: 28px; height: 28px;
+  font-size: 20px; line-height: 1;
+  color: var(--ink-3);
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.dd-close:hover { background: #eef1f4; color: var(--ink); }
+.dd-label { margin: 10px 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+.dd-marker { margin: 8px 0 0; font-weight: 700; }
+.dd-text { display: flex; flex-direction: column; line-height: 1.3; }
+.dd-btn {
+  width: calc(100% + 12px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -6px;
+  padding: 3px 6px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.dd-btn:hover { background: #eef3f8; }
+.dd-btn.is-main { background: #e3edf7; border-color: #b8cde2; }
+.dd-btn .key { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+.dd-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.dd-name { font-weight: 600; }
+.dd-range { color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+.dd-none { font-size: 14px; color: var(--ink-3); }
 .swatch { width: 14px; height: 14px; border-radius: 2px; display: inline-block; }
 .swatch.b-dating { background: var(--dating); }
-.swatch.b-bloods { background: var(--bloods); }
+.swatch.b-bloods { background: var(--bloods-tint); border: 1px solid rgba(91, 74, 139, .45); }
+.swatch.b-nipt { background: var(--nipt-fill); border: 2px solid var(--nipt-line); }
+.swatch.b-edd { background: var(--edd); }
 .swatch.b-nt { background: var(--nt); }
 .swatch.b-morph { background: var(--morph-tint); border: 1px solid #e3c08f; }
 .swatch.b-morph-ideal { background: var(--morph); }
@@ -283,8 +432,22 @@ kbd {
 
 .days {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: 42px repeat(7, 1fr);
   row-gap: 3px;
+}
+
+/* Gestational age down the left of each calendar row */
+.ga-head { text-align: left; padding-left: 2px; }
+.ga-cell {
+  display: flex;
+  align-items: flex-start;
+  padding: 9px 0 0 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  border-right: 1px solid var(--line-2);
+  margin-right: 4px;
 }
 .dow-head {
   font-size: 11px;
@@ -332,7 +495,41 @@ kbd {
 
 /* Scan bands: continuous blocks, rounded at their ends */
 .day.b-dating { background: var(--dating); color: #fff; font-weight: 600; }
-.day.b-bloods { background: var(--bloods); color: #fff; font-weight: 600; }
+.day.b-bloods { background: var(--bloods-tint); color: var(--bloods-ink); font-weight: 600; }
+.day.b-lmp, .day.b-edd { background: var(--edd); color: #fff; font-weight: 700; }
+
+.day > .cell-label.lbl-nipt { color: #07627a; }
+
+/* NIPT-available days: one pink outline per month around all of them (and any
+   other windows on those days). Days with no other window get shading:
+   NIPT's first week a light cyan fill, then fainter cyan, or faint green once the
+   growth scan is also available. The layer reaches into the gap between rows so
+   the shading and outline are continuous. */
+.day.cont { --cont-fill: rgba(10, 138, 168, .06); }
+.day.cont.ov-nipt { --cont-fill: var(--nipt-fill); }
+.day.cont.line-growth { --cont-fill: rgba(59, 122, 42, .09); }
+.day.cont.cont-band { --cont-fill: transparent; }
+.day.cont::before {
+  content: "";
+  position: absolute;
+  top: -1.5px; bottom: -1.5px; left: 0; right: 0;
+  background: var(--cont-fill);
+  border: 0 solid var(--nipt-edge);
+  z-index: 0;
+  pointer-events: none;
+}
+.day.cont.e-t::before { top: 0; border-top-width: 2px; }
+.day.cont.e-b::before { bottom: 0; border-bottom-width: 2px; }
+.day.cont.e-l::before { border-left-width: 2px; }
+.day.cont.e-r::before { border-right-width: 2px; }
+.day.cont.e-t.e-l::before { border-top-left-radius: 6px; }
+.day.cont.e-t.e-r::before { border-top-right-radius: 6px; }
+.day.cont.e-b.e-l::before { border-bottom-left-radius: 6px; }
+.day.cont.e-b.e-r::before { border-bottom-right-radius: 6px; }
+.swatch.sw-line-nipt { background: rgba(10, 138, 168, .10); border: 2px solid var(--nipt-edge); }
+.swatch.sw-line-growth { background: rgba(59, 122, 42, .14); border: 1px solid rgba(59, 122, 42, .3); }
+
+.swatch.b-nipt-edge { background: #fff; box-shadow: inset 0 0 0 3px var(--nipt-edge); }
 .day.b-nt { background: var(--nt); color: #fff; font-weight: 600; }
 .day.b-morph { background: var(--morph-tint); color: var(--morph-ink); }
 .day.b-morph-ideal { background: var(--morph); color: #fff; font-weight: 600; }
@@ -350,7 +547,7 @@ kbd {
   border-radius: 4px;
   z-index: 2;
 }
-.day.b-dating.is-today::after, .day.b-bloods.is-today::after, .day.b-nt.is-today::after, .day.b-morph-ideal.is-today::after { border-color: #fff; box-shadow: 0 0 0 2px var(--today); }
+.day.b-dating.is-today::after, .day.b-lmp.is-today::after, .day.b-edd.is-today::after, .day.b-nt.is-today::after, .day.b-morph-ideal.is-today::after { border-color: #fff; box-shadow: 0 0 0 2px var(--today); }
 
 /* Footer */
 .site-footer {
@@ -376,3 +573,12 @@ kbd {
   .layout { grid-template-columns: 1fr; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Past days fade back; clicked day gets a dark ring */
+.day[data-date] { cursor: pointer; }
+.day.is-past { opacity: .38; }
+
+/* Focus mode: everything except the chosen scan fades right back */
+.cal-grid .day { transition: opacity .15s ease; }
+.cal-grid.has-focus .day:not(.is-focus) { opacity: .14; }
+.cal-grid.has-focus .day.is-focus.is-past { opacity: .5; }

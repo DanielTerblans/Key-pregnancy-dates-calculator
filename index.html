@@ -13,7 +13,7 @@
     <div class="wrap header-inner">
       <div>
         <span class="brand-name">Ultrasound Booking Calculator</span>
-        <span class="brand-sub">Scan booking dates from EDD</span>
+        <span class="brand-sub">Scan booking dates from EDD or LMP</span>
       </div>
       <nav class="site-nav" aria-label="Tools">
         <a href="index.html" aria-current="page">Pregnancy dates</a>
@@ -24,32 +24,70 @@
 
   <main class="wrap layout">
     <div class="col-left">
-      <section class="panel input-panel" aria-labelledby="edd-label">
-        <label for="edd-text" id="edd-label" class="field-label">Estimated due date (EDD)</label>
-        <div class="input-row">
-          <input
-            type="text"
-            id="edd-text"
-            inputmode="numeric"
-            placeholder="DD/MM/YYYY"
-            maxlength="10"
-            autocomplete="off"
-            spellcheck="false"
-            autofocus
-            aria-describedby="edd-help edd-msg">
-          <span class="picker">
-            <button type="button" id="picker-btn" class="btn btn-icon" aria-label="Pick date from calendar" title="Pick date">
+      <section class="panel input-panel" aria-label="Enter EDD or LMP">
+        <div class="date-field">
+          <label for="edd-text" class="field-label">Estimated due date (EDD)</label>
+          <div class="input-row">
+            <input
+              type="text"
+              id="edd-text"
+              class="date-text"
+              inputmode="numeric"
+              placeholder="DD/MM/YYYY"
+              maxlength="10"
+              autocomplete="off"
+              spellcheck="false"
+              autofocus
+              aria-describedby="edd-note date-help date-msg">
+            <span class="picker">
+              <button type="button" id="edd-picker-btn" class="btn btn-icon" aria-label="Pick estimated due date from calendar" title="Pick date">
               <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
                 <rect x="2.5" y="4" width="15" height="13.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
                 <path d="M2.5 8h15M6.5 2v4M13.5 2v4" stroke="currentColor" stroke-width="1.6" fill="none"/>
               </svg>
-            </button>
-            <input type="date" id="edd-picker" tabindex="-1" aria-hidden="true">
-          </span>
+              </button>
+              <input type="date" id="edd-picker" tabindex="-1" aria-hidden="true">
+            </span>
+          </div>
+          <p id="edd-note" class="field-note"></p>
+        </div>
+        <div class="date-field">
+          <label for="lmp-text" class="field-label">First day of last menstrual period (LMP)</label>
+          <div class="input-row">
+            <input
+              type="text"
+              id="lmp-text"
+              class="date-text"
+              inputmode="numeric"
+              placeholder="DD/MM/YYYY"
+              maxlength="10"
+              autocomplete="off"
+              spellcheck="false"
+              aria-describedby="lmp-note date-help date-msg">
+            <span class="picker">
+              <button type="button" id="lmp-picker-btn" class="btn btn-icon" aria-label="Pick first day of last menstrual period from calendar" title="Pick date">
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <rect x="2.5" y="4" width="15" height="13.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M2.5 8h15M6.5 2v4M13.5 2v4" stroke="currentColor" stroke-width="1.6" fill="none"/>
+              </svg>
+              </button>
+              <input type="date" id="lmp-picker" tabindex="-1" aria-hidden="true">
+            </span>
+          </div>
+          <p id="lmp-note" class="field-note"></p>
+        </div>
+
+        <div id="ga-now" class="ga-now" role="status" aria-live="polite" hidden>
+          <span class="ga-now-label">Current gestation</span>
+          <span class="ga-now-value" id="ga-now-value"></span>
+          <span class="ga-now-sub" id="ga-now-sub"></span>
+        </div>
+
+        <p id="date-msg" class="msg" role="status" aria-live="polite"></p>
+        <div class="input-foot">
+          <p id="date-help" class="help">Enter either date and the other fills in. Press <kbd>Esc</kbd> to clear.</p>
           <button type="button" id="clear-btn" class="btn btn-secondary">Clear</button>
         </div>
-        <p id="edd-help" class="help">Type the date or use the calendar button. Press <kbd>Esc</kbd> to clear.</p>
-        <p id="edd-msg" class="msg" role="status" aria-live="polite"></p>
       </section>
 
       <section class="panel results" aria-labelledby="results-title" aria-live="polite">
@@ -62,7 +100,7 @@
       </section>
 
       <p class="method">
-        Counted back from EDD (40w0d): 7w0d = EDD − 231 · 7w6d = − 225 · 12w0d = − 196 · 12w6d = − 190 · 13w0d = − 189 · 13w6d = − 183 ·
+        Counted back from EDD (40w0d): 7w0d = EDD − 231 · 7w6d = − 225 · 10w0d = − 210 · 12w0d = − 196 · 12w6d = − 190 · 13w0d = − 189 · 13w6d = − 183 · 14w6d = − 176 ·
         17w0d = − 161 · 20w0d = − 140 · 22w6d = − 120 · 23w0d = − 119 days
       </p>
     </div>
@@ -71,17 +109,31 @@
       <div class="panel-head">
         <h2 id="cal-title">Calendar</h2>
         <ul class="legend">
-          <li><span class="swatch b-dating"></span>Dating scan</li>
-          <li><span class="swatch b-bloods"></span>1st trimester bloods</li>
-          <li><span class="swatch b-nt"></span>13w0d to 13w6d</li>
-          <li><span class="swatch b-morph"></span>Morphology window</li>
-          <li><span class="swatch b-morph-ideal"></span>Morphology ideal</li>
-          <li><span class="swatch b-growth"></span>Growth scan (23w0d+)</li>
+          <li><span class="swatch b-edd"></span>LMP / EDD</li>
+          <li><button type="button" class="legend-btn" data-focus="dating" aria-pressed="false"><span class="swatch b-dating"></span>Dating scan</button></li>
+          <li><button type="button" class="legend-btn" data-focus="nipt" aria-pressed="false"><span class="swatch b-nipt"></span>NIPT (10w0d–14w6d)</button></li>
+          <li><button type="button" class="legend-btn" data-focus="nipt" aria-pressed="false"><span class="swatch b-nipt-edge"></span>Pink outline: NIPT available</button></li>
+          <li><button type="button" class="legend-btn" data-focus="nipt" aria-pressed="false"><span class="swatch sw-line-nipt"></span>NIPT still available</button></li>
+          <li><button type="button" class="legend-btn" data-focus="bloods" aria-pressed="false"><span class="swatch b-bloods"></span>1st trimester bloods</button></li>
+          <li><button type="button" class="legend-btn" data-focus="nt" aria-pressed="false"><span class="swatch b-nt"></span>13-week scan</button></li>
+          <li><button type="button" class="legend-btn" data-focus="morph" aria-pressed="false"><span class="swatch b-morph"></span>Morphology window</button></li>
+          <li><button type="button" class="legend-btn" data-focus="morph" aria-pressed="false"><span class="swatch b-morph-ideal"></span>Morphology ideal</button></li>
+          <li><button type="button" class="legend-btn" data-focus="growth" aria-pressed="false"><span class="swatch b-growth"></span>Growth scan (23w0d+)</button></li>
+          <li><button type="button" class="legend-btn" data-focus="growth" aria-pressed="false"><span class="swatch sw-line-growth"></span>Growth still available</button></li>
           <li><span class="swatch sw-today"></span>Today</li>
         </ul>
       </div>
-      <div id="calendar" class="cal-grid">
-        <p class="cal-empty">Enter an EDD to show the calendar.</p>
+      <div class="cal-tools">
+        <p class="cal-hint">Click a scan in the legend or booking list to highlight it.</p>
+        <button type="button" id="focus-clear" class="btn btn-link" hidden>Show all scans</button>
+      </div>
+      <div class="cal-body">
+        <div id="calendar" class="cal-grid">
+          <p class="cal-empty">Enter an EDD to show the calendar.</p>
+        </div>
+        <aside class="cal-side" id="cal-side" aria-label="Day details" hidden>
+          <div id="day-detail" class="day-detail" aria-live="polite"></div>
+        </aside>
       </div>
     </section>
   </main>
